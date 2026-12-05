@@ -1,16 +1,20 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 
-import '../../../mock/features_data.dart' as features_data;
+import '../../../data/features_repository.dart';
 import '../../../models/feature.dart';
 
 part 'home_event.dart';
 part 'home_state.dart';
 
+@injectable
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
-  HomeBloc() : super(const HomeInitial()) {
+  HomeBloc(this._repository) : super(const HomeInitial()) {
     on<LoadFeaturesEvent>(_onLoadFeatures);
   }
+
+  final FeaturesRepository _repository;
 
   Future<void> _onLoadFeatures(
     LoadFeaturesEvent event,
@@ -18,9 +22,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   ) async {
     emit(const HomeLoading());
     try {
-      await Future.delayed(const Duration(milliseconds: 500));
-      emit(HomeLoaded(features: features_data.features, images: features_data.images));
-    } catch (_) {
+      final features = await _repository.fetchFeatures();
+      final images = await _repository.fetchGalleryImages();
+      emit(HomeLoaded(features: features, images: images));
+    } catch (e) {
+      debugPrint('Ошибка загрузки данных: $e');
       emit(const HomeError('Не удалось загрузить данные'));
     }
   }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../di/di.dart';
 import '../../models/feature.dart';
 import '../../routes.dart';
 import '../../widgets/app_nav_bar.dart';
@@ -137,7 +138,9 @@ class HomePage extends StatelessWidget {
     final bool wide = width > 600;
     final double gap = _isDesktopOrWeb ? 32 : 12;
 
-    return Scaffold(
+    return BlocProvider(
+      create: (_) => getIt<HomeBloc>()..add(const LoadFeaturesEvent()),
+      child: Scaffold(
       appBar: AppBar(
         title: const Text(
           'Cloud Storage',
@@ -196,6 +199,7 @@ class HomePage extends StatelessWidget {
         ],
       ),
       bottomNavigationBar: const AppNavBar(selectedIndex: 0),
+      ),
     );
   }
 }
